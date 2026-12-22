@@ -1,79 +1,13 @@
-# product-doc-smith
+# Product Doc Smith (v2.0.0)
 
-`product-doc-smith` 是一个面向产品文档生成场景的 Skill，核心目标是：
+面向 AI 与 Agent 时代重构的产品文档 Skill。
 
-- 识别用户输入所处的产品阶段（探索 / 方案 / 实现 / 演进）
-- 匹配合适的文档框架（本地 22 个模板 + 通用框架）
-- 在信息不足时通过交互式提问逐步补全内容
-- 在持续修改时做阶段一致性检查，必要时引导新文档创建
+## v2.0 核心变化
 
-该项目适用于 PRD、技术设计、竞品分析、用户研究、测试计划、API 文档等输出场景。
+- **砍掉旧模型重脚手架**：移除 64 KB `interactive-filling-guide.md` 逐章拷问话术、`final-check.md` “章节长度均衡”八股条款、旧 `diagram-prompt-guide.md` 与冗余重复模板。
+- **升级为 `6 AI/Agent 新模板 + 5 经典精炼骨架`**：
+  - AI/Agent 时代（6）：`ai-native-prd.md`、`agent-system-spec.md`、`human-ai-interaction-spec.md`、`scenario-context-spec.md`、`eval-flywheel-spec.md`、`one-page-opportunity-memo.md`
+  - 经典精炼（5）：`pr-faq.md`、`feature-and-evolution-prd.md`、`technical-rfc.md`、`competitive-teardown.md`、`brd-and-gtm-plan.md`
+- **AI 主动推演 + 高杠杆分叉澄清**：先往前推演一步，仅在关键取舍点一次问 1–3 个问题；按问题体量自然伸缩，以 5 条实质硬标准验收。
 
-## 核心能力
-
-- 内容充足度判断：按字数、信息点、结构化程度分为 4 档
-- 文档框架匹配：从 `references/templates/` 选择最合适模板
-- 智能填充与标注：缺失项使用 `[待补充]` / `[TODO]`
-- 标准动作执行：外部参考检查、产品类型识别、专用章节选取
-- 质量检查：全文读、去重、细节度控制、标注准确性检查
-- 持续修改机制：支持阶段前进判断与文档拆分建议
-
-## 流程概览
-
-| 档位 | 判断标准 | 流程 | 互动程度 |
-| --- | --- | --- | --- |
-| 详尽 | >500 字、>5 信息点、结构完整 | A 直接填充 | 几乎不互动 |
-| 充足 | 300-500 字、3-5 信息点、结构化 | B 关键确认式填充 | 关键确认 |
-| 一般 | 100-300 字、1-2 信息点、部分结构 | C 部分交互式引导 | 部分引导 |
-| 不足 | <100 字、<2 信息点、无结构 | D 完整交互式引导 | 完整引导 |
-
-此外支持：
-
-- E 持续修改与完善（用户提出修改意见时）
-- 可视化图表生成（Mermaid / AI 生图 + Mermaid）
-
-> AI 生图依赖安装方自己的生图软件和服务，本 Skill 不绑定具体供应商。未配置时只输出 Mermaid。
-
-## 项目结构
-
-```text
-.
-├── SKILL.md
-└── references
-    ├── templates/                    # 22 个文档模板
-    ├── chapters/                     # AI/Agent 专用章节与选取规则
-    ├── interactive-filling-guide.md  # 交互式引导细则
-    ├── workflow-standard-actions.md  # 标准动作
-    ├── final-check.md                # 输出前质检规范
-    ├── reference-processing-guide.md # 外部参考处理
-    ├── writing-style-guide.md        # 写作风格约束
-    └── ...                           # 其他说明与示例
-```
-
-## 使用方式
-
-1. 在支持 Skill 的智能体环境中加载 `SKILL.md`。
-2. 将用户输入（想法、草稿、现有文档）交给智能体。
-3. 智能体按充足度自动选择流程 A/B/C/D，或在修改场景走流程 E。
-4. 生成文档后执行 `final-check` 相关检查，再输出最终 Markdown。
-
-## 推荐输入示例
-
-- 详尽输入：完整 PRD 草稿（可直接结构化输出）
-- 充足输入：目标 + 核心功能 + 范围 + 技术选型（关键确认后输出）
-- 简短输入：一句想法（通过交互提问逐步生成完整文档）
-
-## 质量与约束
-
-- 避免 AI 化表达，保持具体业务语境
-- 不编造数据；缺失内容应明确标注待补充
-- 尊重用户指定模板、章节跳过与阶段选择
-- 仅在需要时读取参考资料，控制上下文冗余
-
-## 维护建议
-
-- 新增模板时，同时更新：
-  - `references/templates/`
-  - `references/word-templates-guide.md`
-  - `SKILL.md` 中相关说明
-- 调整流程规则时，保持 `SKILL.md` 与 `references/*` 一致，避免引用漂移。
+详见 [SKILL.md](SKILL.md) 与 [模板库路由](references/template-library.md)。

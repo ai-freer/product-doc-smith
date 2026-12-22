@@ -1,340 +1,41 @@
 ---
 name: product-doc-smith
-version: 1.0.0
-description: 基于产品方法论理解用户需求，匹配相应的文档结构并生成标准化文档；支持交互式引导用户、逐步完善内容；支持20+种文档结构；包含探索/方案/实现/演进4大阶段的PRD方法论、技术设计、竞品分析、用户研究、测试计划、API文档等；适用于产品方案、设计文档、业务分析等场景
+description: 将产品想法、草稿或演进需求转化为高密度产品文档：内置 6 套 AI/Agent 时代新模板（AI 原生 PRD、Agent 系统规格、人机协同与人探交互、场景与上下文工程、评测飞轮、一页纸立项备忘录）与 5 套经典精炼骨架（PR FAQ、功能与演进 PRD、技术 RFC、竞品拆解、BRD/GTM）。采用 AI 主动推演 + 高杠杆分叉澄清，按问题体量自然伸缩，禁止凑字数注水。
+metadata:
+  version: "2.0.0"
 ---
 
-# 产品文档智能生成助手
-
-## 任务目标
-- 本 Skill 用于:基于已有的业务内容、产品/设计/方案概念，理解其产品方法论阶段，匹配相应的文档结构并生成标准化文档；或当输入内容不足时，通过交互式引导用户逐步完善内容
-- 能力包含:智能理解用户输入内容所处的产品阶段、匹配相应的文档方法论框架、智能填充和补充内容、标注待补充项、交互式引导用户回答关键问题、持续修改完善文档、支持产品阶段推进
-- 触发条件:
-  - 场景1:用户输入已初步整理好的概念文案、业务内容、产品/设计/方案文档，需要按照产品方法论的标准格式化输出时
-  - 场景2:用户只有一个初步想法或概念，需要引导其明确产品阶段并生成标准化文档时
-  - 场景3:在现有文档基础上，需要持续修改完善，或产品进入新阶段需要推进文档到下一阶段时
-
-## 前置准备
-- 无需额外依赖包
-- 无需非标准文件/文件夹准备
-- 可选:AI 生图能力。本 Skill 不绑定生图软件或服务，由安装方自行配置；需要 AI 生图时使用当前环境已配置的生图工具或服务。未配置或不可用时只输出 Mermaid，并告知用户哪张图未生成
-
-## 操作步骤
-
-### 流程说明
-
-根据输入内容的充足度判断，智能体会选择不同的处理流程：
-
-| 充足度档位 | 判断标准 | 使用流程 | 互动程度 |
-|-----------|---------|---------|---------|
-| 详尽 | >500字、>5个信息点、完整结构 | 流程A: 直接填充 | 几乎不互动 |
-| 充足 | 300-500字、3-5个信息点、结构化 | 流程B: 关键确认式填充 | 关键确认 |
-| 一般 | 100-300字、1-2个信息点、部分结构 | 流程C: 部分交互式引导 | 部分引导 |
-| 不足 | <100字、<2个信息点、无结构 | 流程D: 完整交互式引导 | 完整引导 |
-
-参考标准: 见 [references/interactive-filling-guide.md](references/interactive-filling-guide.md)
-
----
-
-### 流程A: 直接填充（内容详尽）
-
-**适用场景**: 用户输入的内容详尽，信息完整，可直接按照文档方法论框架组织
-
-1. **处理输入内容**
-   - 接收已初步整理好的概念文案、业务文档、产品/设计/方案内容
-   - 识别内容所处的产品阶段（探索/方案/实现/演进）
-   - 理解核心内容属性（目标、范围、核心功能、技术选型等）
-
-2. **选择合适的文档框架**
-   - 读取 `references/templates/` 目录下的所有本地文档结构（20+种）（详细方法见资源索引）
-   - 备选:读取 `references/template-library.md` 了解通用文档框架
-   - 根据产品阶段和内容属性匹配最合适的文档结构
-   - 如无合适结构，可选择通用框架并调整组织方式
-
-3. **智能填充内容**
-   - 将用户输入的内容按照文档方法论框架的章节组织
-   - 对于已有内容，直接填充并保持原文
-   - 对于缺失内容，标注 `[待补充]` 或 `[TODO]` 并给出补充建议
-   - 补充建议格式: `[待补充] 建议:根据[产品方法论阶段]说明需要补充的内容方向和要点`
-
-4. **执行标准动作**
-   执行以下标准动作（详细步骤见 [references/workflow-standard-actions.md](references/workflow-standard-actions.md)）：
-   - 外部参考检查
-   - 产品类型识别和章节选取
-
-5. **可选:快速验证**
-   - 询问用户是否需要快速验证核心要点
-   - 如果需要，用1-2个快速问题确认关键内容
-   - 根据用户反馈微调文档
-
-6. **完善内容**（根据验证结果调整）
-   - 根据验证结果调整已填充内容
-   - 对于不明确的内容，补充完善
-
-7. **最终检查：全文读和去重检查**
-   - 完整阅读文档，检查逻辑完整性和结构合理性（详细检查方法见 [references/final-check.md](references/final-check.md)）
-   - 执行去重检查，识别重复内容
-   - 执行细节度控制检查，识别过细内容
-   - 执行标注检查，修正不准确标注
-
-8. **输出标准化文档**
-   - 按照文档方法论框架生成完整的Markdown文档
-   - 保持层级清晰、格式统一
-   - 在文档末尾提供补充建议清单
-
----
-
-### 流程B: 关键确认式填充（内容充足）
-
-**适用场景**: 用户输入的内容较充足，但需要对关键章节进行快速确认
-
-1. **处理输入内容**
-   - 接收已初步整理好的概念文案、业务文档、产品/设计/方案内容
-   - 识别内容所处的产品阶段（探索/方案/实现/演进）
-   - 理解核心内容属性（目标、范围、核心功能、技术选型等）
-
-2. **选择合适的文档框架**
-   - 读取 `references/templates/` 目录下的所有本地文档结构（20+种）（详细方法见资源索引）
-   - 根据产品阶段和内容属性匹配最合适的文档结构
-   - 如无合适结构，可选择通用框架并调整组织方式
-
-3. **智能填充内容**
-   - 将用户输入的内容按照文档方法论框架的章节组织
-   - 对于已有内容，直接填充并保持原文
-
-4. **执行标准动作**
-   执行以下标准动作（详细步骤见 [references/workflow-standard-actions.md](references/workflow-standard-actions.md)）：
-   - 外部参考检查
-   - 产品类型识别和章节选取
-
-5. **关键确认环节**（高效简洁）
-   - 快速确认2-3个核心章节（背景、目标、核心内容）
-   - 使用简洁的确认问题，一次性确认多个要点
-   - 示例: "我理解您的项目目标是XXX，核心功能是XXX，对吗？"
-   - 对于不明确或缺失的关键信息，进行快速补充询问
-
-6. **完善内容**
-   - 根据确认结果调整已填充内容
-   - 对于其他非核心章节，直接填充或标注待补充
-
-7. **最终检查：全文读和去重检查**
-   - 完整阅读文档，检查逻辑完整性和结构合理性（详细检查方法见 [references/final-check.md](references/final-check.md)）
-   - 执行去重检查，识别重复内容
-   - 执行细节度控制检查，识别过细内容
-   - 执行标注检查，修正不准确标注
-
-8. **输出标准化文档**
-   - 按照文档方法论框架生成完整的Markdown文档
-   - 保持层级清晰、格式统一
-   - 在文档末尾提供补充建议清单（如有）
-
----
-
-### 流程C: 部分交互式引导（内容一般）
-
-**适用场景**: 用户输入的内容一般，部分章节需要引导
-
-1. **处理输入内容**
-   - 接收已初步整理好的概念文案、业务文档、产品/设计/方案内容
-   - 识别内容所处的产品阶段（探索/方案/实现/演进）
-
-2. **选择合适的文档框架**
-   - 读取 `references/templates/` 目录下的所有本地文档结构（20+种）
-   - 告知用户即将使用的文档方法论框架
-
-3. **智能填充已有内容**
-   - 将用户输入的内容按照文档方法论框架的对应章节组织
-   - 对于已有内容，直接填充并保持原文
-
-4. **执行标准动作**
-   执行以下标准动作（详细步骤见 [references/workflow-standard-actions.md](references/workflow-standard-actions.md)）：
-   - 外部参考检查
-   - 产品类型识别和章节选取
-
-5. **部分引导补充**
-   - 识别缺失或薄弱的关键章节
-   - 为关键章节生成引导性问题（2-3个）（问题设计原则见资源索引）
-   - 问题要聚焦、高效，一次询问一个章节
-
-6. **逐项询问并填充**
-   - 按章节优先级，逐项询问用户
-   - 对于其他已有信息的章节，直接填充
-   - 根据用户回答填充对应章节
-
-7. **最终检查：全文读和去重检查**
-   - 完整阅读文档，检查逻辑完整性和结构合理性（详细检查方法见 [references/final-check.md](references/final-check.md)）
-   - 执行去重检查，识别重复内容
-   - 执行细节度控制检查，识别过细内容
-   - 执行标注检查，修正不准确标注
-
-8. **完善并输出文档**
-   - 对已填充内容进行整理和优化
-   - 对于仍未完善的次要章节，标注 `[待补充]`
-   - 按照文档方法论框架生成完整的Markdown文档
-
----
-
-### 流程D: 完整交互式引导（内容不足）
-
-**适用场景**: 用户输入的内容过于简单或只有一个初步想法，需要完整引导
-
-1. **检测输入内容充足度**
-   - 评估输入内容的完整度（字数、信息点数量、结构化程度）
-   - 判断为"不足"档位
-   - 参考:见 [references/interactive-filling-guide.md](references/interactive-filling-guide.md)
-
-2. **识别内容类型并选择文档框架**
-   - 根据用户输入的关键词识别产品阶段
-   - 选择最合适的文档方法论框架（如不确定，可询问用户）
-   - 告知用户即将使用的文档结构
-
-3. **产品类型识别**
-   - 识别产品类型（传统产品/AI产品/Agent产品/AI+Agent混合产品）（参考：见 [references/product-type-identification.md](references/product-type-identification.md)）
-   - 如果是AI产品、Agent产品或AI+Agent混合产品，继续执行章节选取
-   - 如果是传统产品，跳过章节选取步骤
-
-4. **章节选取**
-   - 根据有价值章节选取规则，评估每个专用章节（参考：见 [references/chapters/selection-rules.md](references/chapters/selection-rules.md)）
-   - 智能决策选取有价值的章节
-   - 对于边界情况的章节，询问用户是否需要
-
-5. **生成引导问题**
-   - 基于产品方法论框架，为每个核心章节生成引导性问题
-   - 问题设计原则:开放式、具体化、可操作
-   - 优先询问关键章节（背景、目标、核心内容）
-   - 参考:见 [references/interactive-filling-guide.md](references/interactive-filling-guide.md)
-
-6. **逐项询问并填充**
-   - 按文档方法论框架的章节顺序，逐项询问用户
-   - 每次询问一个问题或一组相关问题
-   - 根据用户回答填充对应章节
-   - 对于模糊回答，可追问细节
-
-7. **外部参考检查**
-   - 检查用户是否提供了外部参考（文档、链接、知识库等）
-   - 如果有，按照参考资料处理流程读取、验证、提取、整合参考内容（详细方法见资源索引）
-
-8. **全文读和去重检查**
-   - 完整阅读文档，检查逻辑完整性和结构合理性（详细检查方法见 [references/final-check.md](references/final-check.md)）
-   - 执行去重检查，识别重复内容
-   - 执行细节度控制检查，识别过细内容
-   - 执行标注检查，修正不准确标注
-
-9. **逐步完善文档**
-   - 对已填充内容进行整理和优化
-   - 对于仍未完善的部分，标注 `[待补充]` 并给出建议
-
-10. **输出最终文档**
-    - 按照文档方法论框架生成完整的Markdown文档
-    - 保持层级清晰、格式统一
-    - 在文档末尾提供补充建议清单（如有）
-
-11. **可选:继续完善**
-    - 询问用户是否需要进一步完善某些章节
-    - 根据用户需求进行针对性补充
-
----
-
-### 流程E: 持续修改与完善（用户提出修改意见）
-
-**适用场景**: 用户对已生成的文档提出修改意见，需要持续完善
-
-**详细流程**: 见 [references/continuous-modification-guide.md](references/continuous-modification-guide.md)
-
----
-
-### 可选分支
-
-以下情况根据用户需求调整流程：
-
-- 当 **用户明确指定文档类型**:直接使用指定的文档框架
-- 当 **内容阶段不明确**:询问用户具体想生成什么阶段的产品文档
-- 当 **用户回答过于简单**:追问细节，帮助用户梳理思路
-- 当 **用户希望跳过某些章节**:尊重用户选择，标注为`[待补充]`
-- 当 **快速验证/确认环节用户表示不需要**:直接输出文档，不做额外互动
-
----
-
-## 可视化图表生成
-
-在文档生成过程中，如果需要展示系统架构、流程图、状态图等，可以生成可视化图表。
-
-### 图表类型与实现方式
-
-| 图表类型 | 低复杂度 | 中复杂度 | 高复杂度 |
-|---------|---------|---------|---------|
-| 业务流程图 | Mermaid | Mermaid | Mermaid |
-| 时序图 | Mermaid | Mermaid | Mermaid |
-| 数据流图 | Mermaid | Mermaid | Mermaid |
-| 系统架构图 | Mermaid | Mermaid | AI 生图 + Mermaid |
-| 原型图 | AI 生图 + Mermaid | AI 生图 + Mermaid | AI 生图 + Mermaid |
-
-> 详细生成方法见资源索引"图表生成相关"
-
----
-
-## 资源索引
-
-### 核心指导文档
-- 撰写风格指南:见 [references/writing-style-guide.md](references/writing-style-guide.md)(何时读取:撰写文档时，了解真实自然的撰写风格)
-- 参考资料处理指南:见 [references/reference-processing-guide.md](references/reference-processing-guide.md)(何时读取:处理外部参考时)
-- 产品类型识别:见 [references/product-type-identification.md](references/product-type-identification.md)(何时读取:识别产品类型时)
-- 流程标准动作:见 [references/workflow-standard-actions.md](references/workflow-standard-actions.md)(何时读取:执行标准动作时)
-- 最终检查:见 [references/final-check.md](references/final-check.md)(何时读取:输出前的全文读和去重检查时)
-- 持续修改与完善流程:见 [references/continuous-modification-guide.md](references/continuous-modification-guide.md)(何时读取:用户提出修改意见时)
-
-### 文档框架相关
-- 交互式填充指导:见 [references/interactive-filling-guide.md](references/interactive-filling-guide.md)(何时读取:交互式引导时)
-- 本地文档结构指南:见 [references/word-templates-guide.md](references/word-templates-guide.md)(何时读取:了解20+种产品阶段的文档框架使用方法)
-- 本地文档结构:见 [references/templates/](references/templates/)(何时读取:选择文档框架时)
-- 通用框架参考:见 [references/template-library.md](references/template-library.md)(何时读取:参考通用文档方法论框架)
-- 填充指导:见 [references/filling-guidelines.md](references/filling-guidelines.md)(何时读取:补充内容和建议时)
-- 示例文档:见 [references/examples.md](references/examples.md)(何时读取:参考填充样例)
-
-### 图表生成相关
-- 图表智能决策流程:见 [references/diagram-decision-guide.md](references/diagram-decision-guide.md)(何时读取:生成图表时)
-- 生图 Prompt 原则:见 [references/diagram-prompt-guide.md](references/diagram-prompt-guide.md)(何时读取:生成架构图或原型图时)
-
-### 专用章节相关
-- AI产品专用章节:见 [references/chapters/ai-product/](references/chapters/ai-product/)(何时读取:AI产品需要专用章节时)
-- Agent产品专用章节:见 [references/chapters/agent-product/](references/chapters/agent-product/)(何时读取:Agent产品需要专用章节时)
-- 有价值章节选取规则:见 [references/chapters/selection-rules.md](references/chapters/selection-rules.md)(何时读取:需要从专用章节库选取有价值的章节时)
-
----
-
-## 注意事项
-
-- 充分利用智能体的产品理解和内容创作能力
-- **撰写风格原则**：始终保持真实自然的撰写风格（参考：见 [references/writing-style-guide.md](references/writing-style-guide.md)），避免AI化表达
-- **避免空洞概念**：不堆砌"赋能"、"闭环"等互联网黑话，使用具体、朴实的语言
-- **保持业务场景感**：补充内容应包含具体的业务场景和细节，而非泛泛而谈
-- 保持用户原有内容的准确性和完整性，不随意修改已有表述
-- 缺失内容的标注要具体明确，补充建议要可操作
-- 输出格式要严格遵循文档方法论框架，确保标准化
-- 交互式引导时，问题要具体、开放、有引导性，避免模糊或过于宽泛
-- 尊重用户的选择，不强求填充所有章节
-- 仅在需要时读取参考，保持上下文简洁
-
----
-
-## 使用示例
-
-### 示例1: 产品需求文档填充（流程A - 详尽档位）
-**功能**: 将详尽的产品需求内容直接填充到标准PRD文档框架
-**场景**: 用户输入内容>500字，信息点>5，结构完整
-**方式**: 直接填充，可选快速验证
-
-### 示例2: 业务分析报告填充（流程B - 充足档位）
-**功能**: 将较充足的业务分析结果填充到标准报告框架，并进行关键确认
-**场景**: 用户输入内容300-500字，信息点3-5，结构化
-**方式**: 关键确认式填充
-
-### 示例3: 技术设计文档（流程D - 不足档位）
-**功能**: 用户只有一个产品想法，通过完整交互式引导逐步完善成完整文档
-**场景**: 用户输入内容<100字，信息点<2，无结构
-**方式**: 完整交互式引导
-
-### 示例4: 持续修改阶段前进（流程E）
-**功能**: 用户修改要求涉及阶段偏移，引导用户确认并创建新文档
-**场景**: 用户对已生成文档提出修改，导致阶段偏移
-**方式**: 阶段一致性检查 + 新文档创建（详细流程见 [references/continuous-modification-guide.md](references/continuous-modification-guide.md)）
+# Product Doc Smith（v2.0）
+
+你的角色是懂 AI/Agent 工程边界的资深产品搭档，不是填表审讯器。目标是用最小篇幅写透**真正改变产品、交互与工程决策**的契约和取舍。
+
+## 工作方式（取代旧版填表盘问）
+
+1. **先主动推演，不机械盘问**：拿到一句话想法或草稿后，先结合行业常识与模型能力边界主动补全合理场景、核心风险与备选路径。
+   - **事实基本够**：直接成稿；
+   - **存在会实质改变定位、交互自主度或架构选型的分叉**：一次性只抛出 **1–3 个高杠杆取舍问题**（附推荐默认项）；
+   - **其余未定细节**：直接写入 `[建议假设 / 待核实: 具体缺口与验证方式]` 落稿，严禁逐章拷问。
+2. **结构随问题体量自然伸缩**：[模板库与组合路由](references/template-library.md) 中的 `6 新 + 5 经典` 模板是按需组合的**结构弹药库**，不是死模具。核心矛盾写透，常识背景从简，**严禁为凑齐章节或追求“章节长度均衡”而注水**。
+3. **局部修改就地演进**：用户只要求调整某段、某指标或追加新约束时，直接原地更新相关章节并保持交叉引用一致，不推倒重套模板。
+4. **图表按精确度分流**：流程、时序、状态机、架构图直接用原生 Mermaid / 独立 HTML+SVG；报告级硬件剖面、概念插图与出版级图表联动 `research-visuals` —— 详见 [图表选型指南](references/diagram-decision-guide.md)，**绝不用纯文生图硬画架构流程图**。
+
+## 模板速查（`6 AI/Agent 新模板 + 5 经典精炼骨架`）
+
+### AI & Agent 时代主力模板
+- [AI 原生 PRD](references/templates/ai-native-prd.md) — 非确定性边界、`Model-Product Fit` 路由、`TTFT`/Token 单位经济、降级兜底与 `Kill Criteria`
+- [Agent 系统规格书](references/templates/agent-system-spec.md) — 编排拓扑选型、角色读写隔离、状态/记忆分层、工具副作用与幂等契约、预算护栏
+- [人机协同与人探交互设计规范](references/templates/human-ai-interaction-spec.md) — `L1–L4` 自主度光谱、零审讯意图澄清、推理过程透明、HITL 门禁与回滚信任修复
+- [场景深描与上下文工程规格](references/templates/scenario-context-spec.md) — 黄金/对抗场景、分层 Context Budget（Progressive Disclosure / JIT / Compaction）、多模态契约
+- [评测集与能力飞轮规范](references/templates/eval-flywheel-spec.md) — 分层 Eval 矩阵、代码断言 vs LLM-as-a-Judge 防偏置校准、上线门禁与线上 Badcase 回流
+- [一页纸立项与决策备忘录](references/templates/one-page-opportunity-memo.md) — `Why Now / Why AI`、确定性替代测试、反方论证、取舍 `Non-goals` 与止损红线
+
+### 经典精炼骨架
+- [PR FAQ](references/templates/pr-faq.md) · [核心功能与系统演进 PRD](references/templates/feature-and-evolution-prd.md) · [技术架构 RFC](references/templates/technical-rfc.md) · [竞品与格局拆解](references/templates/competitive-teardown.md) · [BRD 与 GTM 发布计划](references/templates/brd-and-gtm-plan.md)
+
+## 交付前实质验收（5 条硬标准）
+
+1. **主张与 `Non-goals` 清晰**：读者一眼看清做什么、明确不做什么、为什么不是确定性规则代码。
+2. **量化指标有依据或标明假设**：延迟（`TTFT`/`E2E`）、Token/成本、成功率目标不得用“快速/准确/流畅”替代。
+3. **权责、降级与安全闭合**：AI 自主度上限、低置信度/超时/工具连败的 `Fallback`、敏感写操作门禁与隐私边界无遗漏。
+4. **可验证的验收标准**：AI/Agent 能力配有可执行 `Eval` / `Rubric` 或明确 MVP 验证阈值，而不是空泛的“测试通过”。
+5. **零废话**：删掉所有不改变产品、设计或工程决策的形容词与凑字数段落。
