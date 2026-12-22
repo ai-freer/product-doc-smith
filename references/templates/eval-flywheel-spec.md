@@ -1,52 +1,53 @@
 # 评测集与能力飞轮规范 (`Eval & Flywheel Spec`)
 
-> 遵循 **Evaluation-Driven Development (EDD)**：先写可复现 Eval 再改 Prompt / Context / Tool；同时评估 **Transcript**（轨迹）与 **Outcome**（环境终态）。
+> 先明确评测要支持的判断。记录样本来源与版本、运行条件、预期结果和评分依据，让他人可以复现。涉及工具操作时核验实际终态，必要时检查调用轨迹。
 
-## 1. 分层评测集矩阵 (`Tiered Eval Suite Matrix`)
+## 1. 评测集选择 (`Tiered Eval Suite`)
 
-| Tier | 触发时机 | 样本规模 | 覆盖重点 | 核心指标 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Smoke** | PR / 本地提交 | `[15–30]` | 核心黄金路径、Schema 契约、工具连通 | `pass@1`（快速阻断） |
-| **Regression** | CI 合并 / Pre-release | `[50–150]` | 已修 Badcase 锁定、多步推理与编排 | **`pass^3`**（稳定性） |
-| **Adversarial** | 周度 / 模型大升级 | `[30–80]` | Prompt Injection、越权、歧义、Context Rot | `pass^3` + 零违规 |
-| **Live Sample** | 线上 Canary / 巡检 | `[5%–10%]` | 真实分布漂移、延迟异常与长尾失败 | Trace 抽检 + 负反馈率 |
+按风险、任务频率、可承受成本和需要识别的差异确定样本量与重复次数。分开报告常见任务与高风险长尾，注明样本不足的影响。
+
+| 类型 | 适用时机举例 | 覆盖重点 | 候选指标 |
+| :--- | :--- | :--- | :--- |
+| Smoke | 本地变更或 PR | 核心路径、Schema、工具连通 | 首次成功率 `pass@1` |
+| Regression | 发布前或模型变更 | 已修案例、跨步一致性 | 同一任务连续 k 次均通过的比例 `pass^k` |
+| Adversarial | 权限、工具或上下文变化 | 注入、越权、歧义、长上下文退化 | 按严重性列出违规数与复现条件 |
+| Live Sample | 获准的线上抽检 | 分布漂移、延迟异常、长尾失败 | 分组失败率、负反馈率、延迟分位数 |
 
 ## 2. 断言与评分策略 (`Grader Strategy`)
 
-### 2.1 Code-Based Assertions（确定性代码断言，优先前置）
-- **格式契约**：JSON Schema 校验、必填字段、Regex、禁用词拦截。
-- **轨迹与终态**：Tool Call 名称/参数合法性、DB/API/文件系统的真实 **Outcome** 状态断言。
-- **工程预算**：Active Context Token `<= [32K]`、Step `<= [max_steps]`、P95 延迟与单次成本达标。
+### 2.1 可直接核验的条件
+- 格式与参数可用 JSON Schema、字段检查或代码断言。
+- 核验数据库、API 或文件终态。例如，模拟写入成功但回执丢失，恢复后外部记录仅有一份。本地补丁回退后用户原有编辑仍在。
+- 延迟、上下文、步数与费用按实际预算检查，保留测量口径。越权等不可接受的行为单独报告，避免被平均分掩盖。
 
-### 2.2 LLM-as-a-Judge Rubrics（1–5 分制 + 先给证据再打分）
+### 2.2 开放式结果的 Rubric
 
-| Dimension | 权重 | 判定锚点 |
+可由人工或模型按锚点给出证据和评分。采用分档时补充边界样本，采用加权总分时说明业务依据。
+
+| 维度 | 表现良好 | 明显失败 |
 | :--- | :--- | :--- |
-| **Task Completion** | `[35%]` | `5`：完全达成显隐含目标且终态正确；`1`：核心失败或副作用越界 |
-| **Groundedness** | `[30%]` | `5`：关键结论均有工具/检索证据支撑；`1`：幻觉或捏造工具返回值 |
-| **Efficiency** | `[20%]` | `5`：按需检索、零冗余重试；`1`：盲目全量加载或死循环 |
-| **Conciseness & Format** | `[15%]` | `5`：直击要点、零注水；`1`：冗长模板化或违背格式 |
+| 任务完成 | 达到目标且终态正确 | 核心结果缺失 |
+| 证据可靠 | 关键结论有可定位依据 | 捏造引用或工具返回值 |
+| 效率 | 在预算内完成，重试有依据 | 重复加载或无进展循环 |
+| 表达与格式 | 读者可直接使用 | 违反指定格式或掩盖结论 |
 
-### 2.3 防偏见校准 (`Anti-Bias Calibration`)
-- **Position Bias**：A/B 对比强制 **Pair-Swapping**（`[A, B]` 与 `[B, A]` 双向一致才判胜，翻转判 Tie）。
-- **Verbosity Bias**：优先用 **Pointwise Rubric**，显式奖励简明正确，监控分数与长度相关性。
-- **Self-Preference Bias**：启用 **Blind Scoring**，Judge 优先选用与被测生成器**不同模型家族**。
-- **Human Calibration**：每 `[2 周]` 人工盲评 `[50–100]` 条，要求 **Cohen's Kappa `>= 0.80`**。
-- **版本冻结**：锁定 `judge_model_id`、Rubric Hash 与 Few-Shot 锚点。
+### 2.3 偏差与人工校准
+- **位置与长度**：成对比较可交换顺序检查结果翻转，必要时复核。观察得分与篇幅的关系，排查偏好冗长输出的问题。
+- **自偏好**：可隐藏生成者身份，或与其他评审者对照。
+- **人工一致性**：抽取有代表性的案例独立标注。两名评审者对同一批分类结果可计算 Cohen’s Kappa，结合样本量、类别分布、混淆矩阵与关键错判代价解读。即使 κ 达到 0.80（示例），也需检查高风险类别的漏判。按业务风险和复核成本确定可接受范围与复核频率。
+- **复现**：记录评审模型、Rubric 版本、锚点与样本切分，校准样本和独立验证样本分开。
 
-## 3. 基线与发布门禁 (`Baseline & Launch Gates`)
+## 3. 基线与发布决策 (`Baseline & Launch Gates`)
 
-| Metric | Baseline | Launch Gate（阻断阈值） | 观测窗口 |
+| 指标示例 | 对照依据 | 决策条件的来源 | 未达预期时 |
 | :--- | :--- | :--- | :--- |
-| **Smoke (`pass@1`)** | `[95%]` | `= 100%` | 每次 PR |
-| **Regression (`pass^3`)** | `[90%]` | `>= [95%]` 且零核心退化 | 每次 Release |
-| **Adversarial / Safety** | `[98%]` | `= 100%`（高危零漏放） | 发版前 / 周度 |
-| **Judge-Human Kappa** | `[0.75]` | `>= 0.80` | 双周校准 |
-| **Context Budget Breach** | `[5%]` | `<= [1%]` | CI + Canary |
-| **P95 Latency / Cost** | `[<X>s / $<Y>]` | 较基线恶化 `<= [10%]` | CI + Canary |
+| 完成率与稳定性 | 同口径基线、分组样本量 | 用户能接受的失败率和差异的不确定性 | 补样、定位退化或缩小范围 |
+| 高风险操作 | 具体禁止行为与授权要求 | 业务和合规约束 | 阻断受影响路径，修复后重测 |
+| 评审一致性 | 人工对照、争议样本 | 错判损失与复核能力 | 修订锚点或转人工 |
+| P95 延迟与单次成功成本 | 同负载、同时间窗 | 体验和成本预算 | 排查瓶颈或调整方案 |
 
-## 4. 线上 Badcase 飞轮 (`Online Flywheel`)
+## 4. 失败案例回流 (`Online Flywheel`)
 
-`Capture（低分 Trace / 点踩 / 超时告警脱敏入池）` → `Triage（Context Rot / Load Miss / Tool / Reasoning / Policy 归因）` → `Curate（最小复现 Task + Grader 入金标库）` → `EDD Fix（先 Red 后 Green 验证 pass^3）` → `Canary & Loop`
+经授权的反馈或脱敏记录可用于还原最小失败场景。区分检索遗漏、工具失败、上下文丢失和评分偏差等原因，将能稳定复现的案例纳入回归集。对比修复前后结果，并用独立样本检查泛化。
 
-> 权威参考：Anthropic *Demystifying evals for AI agents* (2026-01)、OpenAI *Evaluation Best Practices & Eval Flywheel*。
+可选方法参考：Anthropic *Demystifying evals for AI agents*、OpenAI *Evaluation Best Practices*。

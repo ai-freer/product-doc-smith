@@ -1,13 +1,13 @@
-# Product Doc Smith (v2.0.0)
+# Product Doc Smith (v2.1.0)
 
-面向 AI 与 Agent 时代重构的产品文档 Skill。
+用现有资料起草、评审或局部修订产品文档。可以从一句话想法开始，也可以沿用团队已有的文档结构。
 
-## v2.0 核心变化
+[模板库](references/template-library.md) 提供 6 套 AI/Agent 模板和 5 套经典模板。按决策需要选用整份或其中一段。例如，给现有搜索功能加摘要时，可以只补充引用缺失时的行为、延迟预算和验收用例。
 
-- **砍掉旧模型重脚手架**：移除 64 KB `interactive-filling-guide.md` 逐章拷问话术、`final-check.md` “章节长度均衡”八股条款、旧 `diagram-prompt-guide.md` 与冗余重复模板。
-- **升级为 `6 AI/Agent 新模板 + 5 经典精炼骨架`**：
-  - AI/Agent 时代（6）：`ai-native-prd.md`、`agent-system-spec.md`、`human-ai-interaction-spec.md`、`scenario-context-spec.md`、`eval-flywheel-spec.md`、`one-page-opportunity-memo.md`
-  - 经典精炼（5）：`pr-faq.md`、`feature-and-evolution-prd.md`、`technical-rfc.md`、`competitive-teardown.md`、`brd-and-gtm-plan.md`
-- **AI 主动推演 + 高杠杆分叉澄清**：先往前推演一步，仅在关键取舍点一次问 1–3 个问题；按问题体量自然伸缩，以 5 条实质硬标准验收。
+## v2.1 变化
 
-详见 [SKILL.md](SKILL.md) 与 [模板库路由](references/template-library.md)。
+- 按读者和问题决定篇幅、结构与澄清方式。模板中的架构、指标和流程供比较，阈值由业务风险、成本和样本支持。
+- 区分安全重试和写入结果未知，补充外部操作核验与本地修改保护。
+- [图表选型](references/diagram-decision-guide.md) 适配用户要求、宿主工具和授权范围。
+
+使用说明见 [SKILL.md](SKILL.md)。

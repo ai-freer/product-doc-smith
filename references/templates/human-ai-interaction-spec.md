@@ -1,41 +1,34 @@
-# 人机协同与人探交互设计规范 (`Human-AI Interaction Spec`)
+# 人机协同与交互设计规范 (`Human-AI Interaction Spec`)
 
-> 核心目标：**Calibrated Trust**（校准信任）、**Progressive Disclosure**（渐进披露）与 **Reversible Control**（可逆控制）。
+> 让用户能判断结果是否可靠，知道系统有权做什么、如何干预以及出错后如何恢复。
 
-## 1. 自主性光谱与任务映射 (`Autonomy Spectrum`)
+## 1. 自主度与任务映射 (`Autonomy Spectrum`)
 
-| 等级 | 交互模式 | 典型场景 | 门禁与控制 | 行业标杆 |
-| :--- | :--- | :--- | :--- | :--- |
-| **L1 建议** | Copilot | 行内补全、润色、只读检索 | 人类主动 Accept / Dismiss | Cursor Tab |
-| **L2 共创草稿** | Mixed-Initiative | 多文件重构、SQL / 大纲起草 | Plan / Diff 预览，行内编辑采纳 | Composer |
-| **L3 门禁执行** | HITL Agent | Shell、写库、发信、提 PR | 载荷透明审批 + 回滚 | Claude Code / Codex |
-| **L4 后台托管** | Async Autopilot | Issue 分诊、调研、修测 | 沙箱隔离、预算上限、终稿验收 | Linear / Antigravity |
+以下模式可在不同环节组合，等级仅用于描述体验。实际权限取决于用户授权和宿主限制。
 
-- **升级 (`Escalation`)**：连续高采纳、沙箱可逆且目标明确时提示授权升档，**严禁静默提权**。
-- **降级 (`Demotion`)**：低置信、不可逆操作（Delete / Deploy / Pay）或连续打断时，强制降回 `L2` / `L3`。
+| 模式示例 | 典型场景 | 用户控制 |
+| :--- | :--- | :--- |
+| L1 建议 | 行内补全、润色、只读检索 | 采纳或忽略 |
+| L2 共创草稿 | 多文件补丁、SQL 或大纲起草 | 预览差异、编辑、选择采纳 |
+| L3 确认执行 | 写库、发信、提交 PR | 核对目标、内容和后果后批准 |
+| L4 后台托管 | 已授权的分诊、调研、测试 | 约定范围和预算，支持检查结果与停止后续动作 |
 
-## 2. 意图澄清与人探交互 (`Intent Elicitation & Exploration`)
+高采纳率不代表授权扩大。目标、对象或风险超出原授权时，先暂停受影响动作并澄清。
 
-- **零审讯默认 (`Zero-Interrogation`)**：模糊输入直接先给上下文默认产出 + **Intent Chips**（受众/范围/格式可切换），不做问卷盘问。
-- **高杠杆追问 (`High-Leverage Clarification`)**：仅在高代价歧义时暂停，每次最多抛 **1–3 个聚焦问题**并附 Smart Default Pills。
-- **可预览计划与差异 (`Previewable Plans / Diffs`)**：批量变更前先出步骤清单或 Side-by-Side Diff，支持删改后再执行。
+## 2. 意图澄清与探索
+- 可逆探索可先给草案或可切换选项。歧义影响实际结果时聚焦关键取舍，说明不同选择的后果。
+- 批量操作可展示变更清单、前后对照或局部 Diff，支持排除项目后再提交。
 
-## 3. 推理与证据透明 (`Reasoning & Evidence Transparency`)
+## 3. 进度与证据
+- 按等待时间和任务风险展示状态。长任务可显示已完成部分、当前动作与阻塞原因。
+- 需要核验时提供可访问的来源、变更差异、测试状态或脱敏操作记录，区分计划与实测结果。
 
-- **默认折叠态 (`Collapsed Focus`)**：主视图流式展示高层进度（如 `1. 查鉴权 → 2. 定位异常`），屏蔽裸 Token 刷屏。
-- **按需展开链路 (`Expandable Trace & Citations`)**：点击展开 Tool Calls 与 **Inline Citations**，让用户核查依据而不被迫读日志。
-- **可验证终稿 (`Verifiable Deliverable`)**：交付物自带 Git Diff、测试状态或来源锚点，支撑快速验收。
+## 4. 人工确认、纠偏与恢复
+- 确认界面展示实际对象、目标文件、接收人、费用或关键参数，以及能否撤回。
+- 说明中止能阻止哪些后续动作，哪些已发出的请求仍可能生效。写入结果未知时先核验，未查明前不提供重复提交入口。
+- 区分可撤销、可补偿与不可逆操作。回退前检查并发变化，只撤销本次可识别的修改，保留用户和他人的编辑。
 
-## 4. HITL 控制、纠偏与可逆保障 (`Control & Rollback`)
+## 5. 不确定性与失败体验
+证据不足或冲突时，指出哪些结论仍待核实。失败提示说明已完成部分、实际影响和可行下一步，如查看回执、修改草稿或人工接管。仅对已确认可安全重试的操作开放重试。
 
-- **载荷透明门禁 (`Payload-Transparent Gates`)**：确认卡展示精确命令、目标文件、接收人或金额，禁用笼统的“允许继续”。
-- **即时打断与纠偏 (`Interrupt & Inline Correction`)**：常驻 `Stop / Pause`；支持中途改写指令或局部 Diff 并从当前节点续跑。
-- **快照回溯 (`Checkpoint Rewind & Undo`)**：保存 Checkpoint 支持回退分叉与一键 Undo；明确区分可逆、可补偿与不可逆操作。
-
-## 5. 延迟体验、置信校准与信任修复 (`Latency & Trust Recovery`)
-
-- **流式状态 (`Streaming States`)**：用动态 Step Checklist 替代静态 Spinner，将等待转为可预期进展。
-- **置信校准 (`Uncertainty Signaling`)**：遵循 HAX G10（Scope when uncertain），对低置信或冲突信源做明显标记而非强行肯定。
-- **无废话降级 (`Graceful Error Recovery`)**：禁用情绪化道歉，客观说明“已完成 / 阻塞点 / 状态影响”，直给 `[重试]` `[切工具]` `[人工接管]`。
-
-> 权威参考：Google PAIR *People + AI Guidebook*、Microsoft *HAX Toolkit (18 Guidelines)*、*Shape of AI*。
+可选设计参考：Google PAIR *People + AI Guidebook*、Microsoft *HAX Toolkit*、*Shape of AI*。

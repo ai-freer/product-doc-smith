@@ -1,23 +1,22 @@
-# 模板库与组合路由（6 新 + 5 经典）
+# 模板库（6 套 AI/Agent + 5 套经典）
 
-不要一次性套满 11 份模板。按**当前最关键的未知问题**挑选 1 份主骨架 + 按需挂载 1–2 份专项模块：
+从读者需要回答的问题选材。表中第三列提示可借用的内容，已有文档可以直接补相关段落。
 
-| 当前任务 | 推荐主模板 | 按需叠加模块 |
+| AI / Agent 场景 | 模板 | 可借用的内容 |
 | :--- | :--- | :--- |
-| 早期想法拍板、验证值不值得做 AI | [一页纸立项备忘录](templates/one-page-opportunity-memo.md) | 确定立项后再进 `AI-Native PRD` |
-| 定义完整的 AI 产品或新版本 | [AI 原生 PRD](templates/ai-native-prd.md) | + `human-ai-interaction-spec`（有交互）+ `eval-flywheel-spec`（要上线） |
-| 设计单/多 Agent、工具编排与记忆 | [Agent 系统规格书](templates/agent-system-spec.md) | + `scenario-context-spec`（控上下文预算）+ `eval-flywheel-spec` |
-| 重点打磨人机协作、审批与人探体验 | [人机协同与人探交互设计规范](templates/human-ai-interaction-spec.md) | + `scenario-context-spec`（定义黄金/边界场景） |
-| 设计长上下文、Skill 按需加载或 RAG | [场景深描与上下文工程规格](templates/scenario-context-spec.md) | + `agent-system-spec` |
-| 建立评测集、上线门禁或 Badcase 飞轮 | [评测集与能力飞轮规范](templates/eval-flywheel-spec.md) | — |
-| 外部视角对齐、讲清用户价值 | [PR FAQ](templates/pr-faq.md) | — |
-| 传统功能迭代 / 系统重构演进 | [核心功能与系统演进 PRD](templates/feature-and-evolution-prd.md) | 若含 AI 环节，局部并入 `Model Routing` 与 `Fallback` 表 |
-| 系统架构与接口选型 | [技术架构 RFC](templates/technical-rfc.md) | 若为 Agent 后端，叠加 `agent-system-spec` 第 4–5 节 |
-| 市场与竞品分析 | [竞品与格局拆解](templates/competitive-teardown.md) | — |
-| 商业论证与上市策略 | [BRD 与 GTM 发布计划](templates/brd-and-gtm-plan.md) | — |
+| 值得投入吗 | [一页纸立项备忘录](templates/one-page-opportunity-memo.md) | 规则与 AI 的边际收益、反方论证、试点决策 |
+| 产品要达到什么效果 | [AI 原生 PRD](templates/ai-native-prd.md) | 非确定性边界、模型选择、延迟与单次成功成本、降级 |
+| 如何编排工具和管理权限 | [Agent 系统规格书](templates/agent-system-spec.md) | 拓扑比较、权限隔离、状态、写入核验与预算 |
+| 用户何时需要介入 | [人机协同与交互设计规范](templates/human-ai-interaction-spec.md) | 自主度、意图澄清、证据展示、确认与撤销 |
+| 哪些信息要进入上下文 | [场景与上下文工程规格](templates/scenario-context-spec.md) | 主流程与异常、按需检索、上下文压缩、多模态契约 |
+| 怎样判断效果与回归 | [评测集与能力飞轮规范](templates/eval-flywheel-spec.md) | 终态断言、评分校准、发布条件、失败样本回归 |
 
-## 裁剪原则
+| 经典场景 | 模板 | 可借用的内容 |
+| :--- | :--- | :--- |
+| 讲清用户价值 | [PR FAQ](templates/pr-faq.md) | 预想的发布体验、内外部问答 |
+| 迭代功能或重构系统 | [核心功能与系统演进 PRD](templates/feature-and-evolution-prd.md) | 变更清单、兼容性、验收与回退 |
+| 选择技术方案 | [技术架构 RFC](templates/technical-rfc.md) | 约束、备选方案、接口与迁移 |
+| 比较市场与竞品 | [竞品与格局拆解](templates/competitive-teardown.md) | 工作流差异、迁移成本、证据缺口 |
+| 论证商业可行性和上市策略 | [BRD 与 GTM 发布计划](templates/brd-and-gtm-plan.md) | 单位经济、定位、渠道与转化 |
 
-- **单页文档就写单页**：早期讨论不必套完整 `PRD`，直接用 `one-page-opportunity-memo.md`。
-- **允许跨模板抽章节**：比如传统 `feature-and-evolution-prd.md` 里只加一个小能力用 LLM，只抽 `ai-native-prd.md` 的第 2/3/5 节嵌入即可，不必拆成两份冗余文档。
-- **标明证据等级**：一手实测、外部文档引用、团队假设三者必须在文中可区分（推荐 `[实测]` / `[来源: ...]` / `[假设: 待验证]`）。
+例如，给已有 PRD 补一个自动提交功能，可借用 Agent 的工具契约和场景模板中的异常用例，写清谁能提交、如何核对提交结果以及何时允许再次提交。

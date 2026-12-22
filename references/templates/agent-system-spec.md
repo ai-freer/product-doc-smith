@@ -1,55 +1,56 @@
 # Agent 与多智能体系统规格书 (`Agent System Spec`)
 
-> **System**: `[project-agent]` | **Ver**: `v0.1` | **Owner**: `[owner]` | **Topology**: `[Single Loop | Workflow | Subagents]`
+> [系统 / 版本 / 负责人]。以下为设计选项，按实际系统选择，已有实现和拟议变更分开记录。
 
-## 1. 拓扑决策矩阵 (`Topology`)
+## 1. 编排选型 (`Topology`)
 
-原则：Start Simple——固定流可解不用 Multi-Agent（避免 4×–15× Token 与协调开销）。
-
-| 拓扑 | 适用场景 | 控制流与上下文 | 禁用阈值 |
+| 选项 | 适用场景 | 控制流与上下文 | 需要验证的代价 |
 | :--- | :--- | :--- | :--- |
-| **Single Loop** | 有限步动态调用 | 单 `Context Window` 循环 | 2–3 步确定 Pipeline 可解不用 |
-| **Deterministic Workflow** | 可预知路径（Chain / Router） | 硬编码 DAG，低方差 | 仅分支无法穷举时升级 |
-| **Parallel / Subagents** | 开放调研、并行独立子任务 | Orchestrator 控全局；Subagent 隔离上下文回传摘要 | 强串行或高频共享状态不用 |
+| Single Loop | 下一步取决于工具结果 | 单个上下文循环调用 | 重复调用、上下文增长 |
+| Deterministic Workflow | 路径可预知 | 显式分支、按节点传递状态 | 分支维护和例外处理 |
+| Parallel / Subagents | 可独立并行的任务 | 隔离上下文，合并带来源的结果 | 协调开销、共享状态冲突、总成本 |
 
-**选型依据**：`[填写选定拓扑、原因及升/降级条件]`
+写明所选方案在代表性任务上的质量、延迟和成本依据，以及什么变化值得重新选型。混合架构可按环节比较。
 
 ## 2. 角色与权限边界 (`Roles & Isolation`)
 
-| 角色 | 核心职责 | 权限等级 | 隔离机制 |
+多角色示例。单角色也可直接按工具列出权限。
+
+| 角色 | 职责 | 权限 | 隔离方式举例 |
 | :--- | :--- | :--- | :--- |
-| `orchestrator` | 拆解、路由、收敛交付 | `Plan / Dispatch` | 仅收精炼摘要，隔离原始大日志 |
-| `explorer` | 检索、审计、核验 | `Read-Only` | 独立只读窗口，禁止写操作 |
-| `worker` | 实现、修复、测试产物 | `Scoped R/W` | 独立 `git worktree` / 沙箱，避免并发写冲突 |
+| 编排者 | 拆解、路由、整合 | 计划与分派 | 继承任务授权边界，传递必要上下文 |
+| 核验者 | 检索、核对 | 授权范围内只读 | 只读工具 |
+| 执行者 | 实现、测试 | 指定范围读写 | 文件归属、版本检查或独立工作区 |
 
-## 3. 状态机与记忆分层 (`State & Memory`)
+## 3. 状态与记忆 (`State & Memory`)
 
-状态流：`INIT` → `PLAN / ROUTE` → `EXECUTE` → `VERIFY` → `DONE | ESCALATE`
+示例分支：执行 → 核验 → 完成。写入回执丢失时进入“结果待核验”，恢复任务时先查原操作状态。
 
-| 层级 | 载体 | 写入时机 | 读取与裁剪 |
+| 可选载体 | 适用内容 | 读取、更新与清理 |
+| :--- | :--- | :--- |
+| Working Context | 当前目标、约束与必要证据 | 按需加载，压缩时保留授权边界和未决操作 |
+| Session Events | 检查点、操作标识与核验状态 | 需要恢复时按权限读取，约定保留周期 |
+| Persistent Memory | 经授权跨会话保留的偏好 | 说明写入条件、更正与删除方式 |
+| RAG 索引 | 可追溯文档和代码片段 | 按权限检索，考虑更新、过期和撤权 |
+
+## 4. 工具契约与恢复 (`Tool Contracts`)
+
+| 工具示例 | 输入与输出 | 副作用与授权 | 核验与恢复 |
 | :--- | :--- | :--- | :--- |
-| **Working Context** | Prompt / Scratchpad | 动态组装 | `Prompt Caching` + Compaction |
-| **Session Transcript** | `Events` 流 | 自动落盘 | 滑窗读取，支持 Checkpoint |
-| **Persistent Memory** | KV / `MemoryService` | 会话后蒸馏 | `search_memory` 按需召回 |
-| **On-Demand RAG** | 文档 / 代码索引 | 增量索引 | 按需检索 Top-K 与引用锚点 |
+| `search` | 请求 → 结果和来源 | 授权只读，考虑查询费用与隐私 | 瞬时错误可按服务约定和预算有限退避重试 |
+| `patch` | 基线版本、差异 → 新版本 | 仅写授权路径，保存变更前状态 | 超时先比对版本与差异。需要回退时只撤销可归属于本次的改动，保留用户和并行修改。冲突时停止覆盖，提供差异 |
+| `publish` | 目标、内容、操作标识 → 回执 | 外部可见，确认授权覆盖目标和内容 | 未授权或拒批保留草稿。请求发出后超时，查回执、目标状态或服务端操作记录 |
 
-## 4. 工具契约表 (`Tool Contracts`)
+**写入结果未知时先核验，禁止盲目重发。** 已成功则复用结果。仍不明时保留操作标识，标明待核验并暂停依赖该结果的动作，可交人工核查。确认未生效后，才在原授权与预算仍有效、操作可安全重试时考虑重发。服务支持幂等键时，按其作用域、有效期和载荷约束复用原键。切换工具、恢复检查点或取消任务也要核对已发生的副作用。
 
-| Tool | 输入/输出 Schema | Side-Effect 分级 | Idempotency | 审批门禁 | 错误恢复 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `[search]` | `{q, k} -> {chunks}` | `L0: Read` | 天然幂等 | 自动 | 重试 `<= 2` 次，降级关键词 |
-| `[patch]` | `{tree, diff} -> {sha}` | `L1: Reversible Local Write` | 路径+哈希 | 自动（沙箱） | `git checkout` 回滚报 stderr |
-| `[publish]` | `{dst, body} -> {url}` | `L2: Irreversible External Write` | `idempotency_key` | **HITL** | 拒批/超时留草稿，禁自动重试 |
+## 5. 运行预算与停机条件 (`Budgets & Guardrails`)
 
-## 5. 运行时预算与防死循环护栏 (`Budgets & Guardrails`)
-
-- **硬预算**：`max_turns: [15]` | `max_depth: [1]` | `max_threads: [4]` | `cap: [150k / $X]` | `timeout: [180s]`
-- **Guardrails**：Input/Output 拦截注入与 `PII`；Tool 执行层强制 Schema 与路径白名单校验。
-- **熔断与停机**：同 Tool 连续失败/重复 `[3]` 次熔断；Straggler 超 `[60s]` 取消子任务收敛。**Stop 条件**：验收通过 / Schema 达标 / 预算触顶。
+- 按成本、时效和实测分布选择轮次、深度、并行度、Token、费用或超时上限，注明预算耗尽时如何交付已有结果。
+- 工具层按权限校验参数、路径和数据范围。检索结果与工具输出按数据处理，不能扩大授权。
+- 对重复失败、无新证据的循环或慢任务，约定何时中止、降级或接管。区分目标达成、部分完成和停止执行。
 
 ## 6. 可观测性与人工接管 (`Observability & Handoff`)
 
-- **Tracing**：记录 `trace_id`、`handoff`、Token/延迟与 `Events` 轨迹（支撑 Trajectory Eval）。
-- **Handoff 载荷**：命中 `L2`、熔断或置信度 `< [threshold]` 时，输出 `{trace_id, state, diff, reason, next_actions[]}` 移交人工或恢复 Checkpoint。
+按需记录脱敏的 `trace_id`、状态变化、耗时与成本，限制访问与留存。交接示例为 `{task_id, state, operation_id, verified_effects, pending_checks, next_actions}`。验收可模拟发布成功但回执超时，检查恢复后只有一份发布记录。
 
-> 权威参考：Anthropic *Building Effective Agents* / *Multi-agent research system*、OpenAI *Agents SDK & Codex Subagents*、Google *ADK / Agent Engine*。
+可选方法参考：Anthropic *Building Effective Agents*、OpenAI Agents SDK、Google ADK。
