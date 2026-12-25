@@ -11,3 +11,7 @@
 - [图表选型](references/diagram-decision-guide.md) 适配用户要求、宿主工具和授权范围。
 
 使用说明见 [SKILL.md](SKILL.md)。
+
+## 许可证
+
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）。完整文本见仓库根目录 [LICENSE](LICENSE)，规范原文见 [MITNC v1.0](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)。
